@@ -287,7 +287,7 @@ function guia(r){
     toast(n+' líneas agregadas');render()};
   $('gfile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;const st=$('gstat');const pdf=fl.type==='application/pdf';
     st.textContent=pdf?'Leyendo PDF…':'Leyendo la foto… puede tardar unos segundos';
-    try{const txt=pdf?await pdfText(fl):await fotoText(fl);
+    try{const txt=pdf?await pdfText(fl):await fotoText(fl);const h=guiaHeader(txt);if(h.guia)$('g-guia').value=h.guia;if(h.pallet)$('g-pallet').value=h.pallet;
       const ls=txt.split(/\r?\n/).map(guiaLinea).filter(Boolean);
       $('paste').value=ls.join('\n');$('paste').closest('details').open=true;
       st.textContent=ls.length?ls.length+' líneas detectadas. Revísalas en el cuadro y toca el botón para agregarlas.':'No encontré líneas. Prueba con una foto más recta y con buena luz, o pega los datos a mano.'}
@@ -318,6 +318,10 @@ async function fotoText(fl){
   cx.putImageData(id,0,0);
   const w=await Tesseract.createWorker('spa');
   try{const r=await w.recognize(cv);return r.data.text}finally{await w.terminate()}}
+function guiaHeader(txt){
+  const g=txt.match(/gu[ií]a[^\n\d]{0,25}?(\d{4,})/i),p=txt.match(/pallet[^\n\d]{0,15}?(\d+)/i);
+  return{guia:g?g[1]:'',pallet:p?p[1]:''}
+}
 function guiaLinea(t){
   t=t.replace(/\s+/g,' ').trim();if(t.length<4)return '';
   const codM=t.match(/\b\d{4,}\b/);
